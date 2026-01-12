@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenChain - World's Smartest Tree Care Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode.min.js"></script>
+    
+    <style>
+        /* ========== CSS RESET & VARIABLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00C853;
+            --primary-dark: #00B248;
+            --primary-light: #5EFC82;
+            --secondary: #2962FF;
+            --accent: #FF6D00;
+            --danger: #FF5252;
+            --warning: #FFD600;
+            --success: #4CAF50;
+            --info: #2196F3;
+            --dark: #1A237E;
+            --light: #F5F7FA;
+            --gray: #78909C;
+            --white: #FFFFFF;
+            --shadow: 0 10px 40px rgba(0, 200, 83, 0.1);
+            --shadow-lg: 0 20px 60px rgba(0, 200, 83, 0.15);
+            --radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========== UTILITY CLASSES ========== */
+        .hidden {
+            display: none !important;
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .bounce {
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 10px; }
+        .mt-2 { margin-top: 20px; }
+        .mt-3 { margin-top: 30px; }
+        .mt-4 { margin-top: 40px; }
+        .mb-1 { margin-bottom: 10px; }
+        .mb-2 { margin-bottom: 20px; }
+        .mb-3 { margin-bottom: 30px; }
+        .mb-4 { margin-bottom: 40px; }
+        .p-1 { padding: 10px; }
+        .p-2 { padding: 20px; }
+        .p-3 { padding: 30px; }
+        .p-4 { padding: 40px; }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, var(--primary-dark), #1A56DB);
+        }
+
+        /* ========== AUTH PAGES ========== */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: float 20s linear infinite;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius);
+            padding: 50px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            animation: shimmer 3s infinite linear;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        .logo-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* ========== FORM STYLES ========== */
+        .form-group {
+            margin-bottom: 25px;
+            animation: slideIn 0.6s ease-out 0.2s both;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            z-index: 2;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 18px 20px 18px 50px;
+            border: 2px solid rgba(0, 200, 83, 0.1);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 200, 83, 0.1);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .form-control::placeholder {
+            color: #aaa;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            padding: 18px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 200, 83, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 200, 83, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, var(--secondary), #1A56DB);
+            color: white;
+            box-shadow: 0 8px 25px rgba(41, 98, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(41, 98, 255, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(45deg, var(--accent), #E65100);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 109, 0, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 200, 83, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, var(--danger), #D32F2F);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 82, 82, 0.3);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-icon {
+            padding: 12px;
+            border-radius: 10px;
+            min-width: 44px;
+        }
+
+        /* ========== DASHBOARD LAYOUT ========== */
+        .dashboard {
+            min-height: 100vh;
+            background: var(--light);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 40px;
+            border-radius: 0 0 var(--radius) var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: float 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            animation: bounce 2s ease-in-out infinite;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .user-details h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .user-details p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+        }
+
+        .stat-badge:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation */
+        .dashboard-nav {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin: 30px;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.6s ease-out 0.1s both;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            background: var(--light);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--gray);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 200, 83, 0.3);
+        }
+
+        /* ========== CARDS ========== */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.05);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ========== STATS GRID ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .stat-card:nth-child(5) {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .stat-card:nth-child(6) {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.1));
+            top: 0;
+            left: 0;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 15px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ========== TREE CARDS ========== */
+        .trees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .tree-card {
+            border-left: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .tree-card::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent, rgba(0,200,83,0.02));
+            top: 0;
+            left: 0;
+        }
+
+        .tree-card.needs-care {
+            border-left-color: var(--warning);
+        }
+
+        .tree-card.critical {
+            border-left-color: var(--danger);
+        }
+
+        .tree-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .tree-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .health-badge {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .health-healthy {
+            background: rgba(0, 200, 83, 0.1);
+            color: var(--primary);
+        }
+
+        .health-needs-care {
+            background: rgba(255, 214, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .health-critical {
+            background: rgba(255, 82, 82, 0.1);
+            color: var(--danger);
+        }
+
+        .tree-details {
+            margin: 20px 0;
+        }
+
+        .tree-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .tree-detail:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .tree-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        /* ========== MAP CONTAINER ========== */
+        .map-container {
+            height: 500px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin: 30px 0;
+            position: relative;
+        }
+
+        #treeMap {
+            height: 100%;
+            width: 100%;
+            border-radius: var(--radius);
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ========== MODALS ========== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(30px);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        /* ========== NOTIFICATIONS ========== */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 25px;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 400px;
+            border-left: 4px solid var(--primary);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left-color: var(--primary);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.info {
+            border-left-color: var(--secondary);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification-icon {
+            font-size: 1.5rem;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--gray);
+            padding: 5px;
+        }
+
+        /* ========== LOADING STATES ========== */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 200, 83, 0.1);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ========== CHARTS ========== */
+        .chart-container {
+            height: 300px;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        /* ========== QR CODE ========== */
+        .qr-code {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        /* ========== BADGES ========== */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .badge-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .badge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .badge-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .badge-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .badge-desc {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* ========== ACTIVITY FEED ========== */
+        .activity-feed {
+            margin: 30px 0;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .activity-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.water {
+            background: rgba(33, 150, 243, 0.1);
+            color: #2196F3;
+        }
+
+        .activity-icon.care {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+        }
+
+        .activity-icon.adopt {
+            background: rgba(156, 39, 176, 0.1);
+            color: #9C27B0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 1200px) {
+            .trees-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header-stats {
+                justify-content: center;
+            }
+            
+            .nav-tabs {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .trees-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .badges-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-header {
+                padding: 20px;
+            }
+            
+            .header-stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .stat-badge {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .tree-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                padding: 15px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* ========== CONFETTI ========== */
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 20px;
+            animation: confetti-fall 2s linear forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== NOTIFICATION CONTAINER ========== -->
+    <div id="notificationContainer"></div>
+
+    <!-- ========== LOADING OVERLAY ========== -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <div style="margin-top: 20px; color: var(--primary); font-weight: 600;">Loading GreenChain...</div>
+    </div>
+
+    <!-- ========== AUTH PAGES ========== -->
+    <div id="authPage" class="auth-container">
+        <div class="auth-card">
+            <!-- Logo Section -->
+            <div class="logo-section">
+                <div class="logo floating">🌱</div>
+                <h1 class="logo-title">GreenChain</h1>
+                <p class="logo-subtitle">World's Smartest Tree Care Platform</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div style="display: flex; gap: 10px; margin-bottom: 30px; background: var(--light); padding: 5px; border-radius: 12px;">
+                <button id="loginTab" class="btn btn-primary" style="flex: 1; border-radius: 10px;">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button id="registerTab" class="btn btn-outline" style="flex: 1; border-radius: 10px;">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                </div>
+                
+                <div style="text-align: right; margin-bottom: 25px;">
+                    <a href="#" onclick="showNotification('info', 'Password reset link sent to your email!')" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">
+                        <i class="fas fa-question-circle"></i> Forgot password?
+                    </a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block bounce">
+                    <i class="fas fa-sign-in-alt"></i> Sign In to GreenChain
+                </button>
+                
+                <div style="text-align: center; margin: 25px 0; position: relative;">
+                    <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(0,0,0,0.1);"></div>
+                    <span style="background: white; padding: 0 15px; color: var(--gray); font-size: 0.9rem;">or continue with</span>
+                </div>
+                
+                <button type="button" class="btn btn-secondary btn-block" onclick="demoLogin()">
+                    <i class="fas fa-rocket"></i> Try Demo Version
+                </button>
+            </form>
+            
+            <!-- Register Form -->
+            <form id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i> Full Name
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="regName" class="form-control" placeholder="John Doe" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="regPassword" class="form-control" placeholder="Minimum 6 characters" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-users"></i> Account Type
+                    </label>
+                    <select class="form-control" id="regRole" style="padding-left: 50px;">
+                        <option value="user">🌿 Tree Guardian (Individual)</option>
+                        <option value="organization">🏢 Organization/Group</option>
+                    </select>
+                </div>
+                
+                <div style="background: rgba(0, 200, 83, 0.05); padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 3px solid var(--primary);">
+                    <div style="display: flex; gap: 10px;">
+                        <i class="fas fa-info-circle" style="color: var(--primary);"></i>
+                        <div style="flex: 1;">
+                            <strong>Tree Guardians</strong> can adopt and care for trees
+                            <br>
+                            <strong>Organizations</strong> can register new tree plantings
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> Create GreenChain Account
+                </button>
+            </form>
+            
+            <!-- Footer -->
+            <div style="text-align: center; margin-top: 40px; color: var(--gray); font-size: 0.85rem;">
+                <p>By continuing, you agree to our <a href="#" onclick="showTermsModal()" style="color: var(--primary);">Terms</a> and <a href="#" onclick="showPrivacyModal()" style="color: var(--primary);">Privacy Policy</a></p>
+                <p style="margin-top: 10px;">
+                    <i class="fas fa-leaf" style="color: var(--primary);"></i>
+                    Making Earth greener, one tree at a time
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== DASHBOARD ========== -->
+    <div id="dashboardPage" class="dashboard hidden">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">E</div>
+                    <div class="user-details">
+                        <h2 id="userName">Eco Warrior</h2>
+                        <p id="userEmail">Welcome to GreenChain Dashboard!</p>
+                    </div>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-badge pulse">
+                        <i class="fas fa-star"></i>
+                        <span id="userPoints">0</span> Points
+                    </div>
+                    <div class="stat-badge">
+                        <i class="fas fa-tree"></i>
+                        <span id="userTrees">0</span> Trees
+                    </div>
+                    <button class="btn btn-outline" id="logoutBtn" style="color: white; border-color: white;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="dashboard-nav">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-page="dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </button>
+                <button class="nav-tab" data-page="trees">
+                    <i class="fas fa-tree"></i> Tree Explorer
+                </button>
+                <button class="nav-tab" data-page="map">
+                    <i class="fas fa-map-marker-alt"></i> Tree Map
+                </button>
+                <button class="nav-tab" data-page="plant">
+                    <i class="fas fa-seedling"></i> Plant Tree
+                </button>
+                <button class="nav-tab" data-page="leaderboard">
+                    <i class="fas fa-trophy"></i> Leaderboard
+                </button>
+                <button class="nav-tab" data-page="badges">
+                    <i class="fas fa-award"></i> Badges
+                </button>
+                <button class="nav-tab" data-page="profile">
+                    <i class="fas fa-user"></i> Profile
+                </button>
+            </div>
+        </div>
+        
+        <!-- Page Content Container -->
+        <div id="pageContent">
+            <!-- Dashboard Page -->
+            <div id="dashboardContent" class="page-content">
+                <!-- Quick Actions -->
+                <div class="card" style="margin: 30px; animation-delay: 0.2s;">
+                    <h2 class="card-title">
+                        <i class="fas fa-bolt card-icon"></i>
+                        Quick Actions
+                    </h2>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="openQRScanner()">
+                            <i class="fas fa-qrcode"></i> Scan Tree QR
+                        </button>
+                        <button class="btn btn-secondary" onclick="logQuickAction('water')">
+                            <i class="fas fa-tint"></i> Log Watering
+                        </button>
+                        <button class="btn btn-accent" onclick="openPlantTreeModal()">
+                            <i class="fas fa-seedling"></i> Plant New Tree
+                        </button>
+                        <button class="btn btn-outline" onclick="openReportModal()">
+                            <i class="fas fa-flag"></i> Report Issue
+                        </button>
+                        <button class="btn btn-outline" onclick="switchPage('map')">
+                            <i class="fas fa-map"></i> View Map
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stats Overview -->
+                <div style="margin: 0 30px;">
+                    <h2 style="margin-bottom: 25px; color: var(--dark); font-size: 1.8rem;">
+                        <i class="fas fa-chart-line" style="color: var(--primary); margin-right: 10px;"></i>
+                        Community Impact Dashboard
+                    </h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card" style="animation-delay: 0.3s;">
+                            <i class="fas fa-tree" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                            <div class="stat-value" id="totalTrees">0</div>
+                            <div class="stat-label">Total Trees Tracked</div>
+                        </div>
+                        
+                        <div class="stat-card" style="animation-delay: 0.4s;">
+                            <i class="fas fa-heart" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                            <div class="stat-value" id="healthyTrees">0</div>
+                            <div class="stat-label">Healthy Trees</div>
+                        </div>
+                        
+                        <div class="stat-card" style="animation-delay: 0.5s;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                            <div class="stat-value" id="needsCare">0</div>
+                            <div class="stat-label">Need Care</div>
+                        </div>
+                        
+                        <div class="stat-card" style="animation-delay: 0.6s;">
+                            <i class="fas fa-leaf" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                            <div class="stat-value" id="totalCO2">0 kg</div>
+                            <div class="stat-label">CO₂ Sequestered</div>
+                        </div>
+                        
+                        <div class="stat-card" style="animation-delay: 0.7s;">
+                            <i class="fas fa-users" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                            <div class="stat-value" id="activeUsers">0</div>
+                            <div class="stat-label">Active Guardians</div>
+                        </div>
+                        
+                        <div class="stat-card" style="animation-delay: 0.8s;">
+                            <i class="fas fa-chart-line" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                            <div class="stat-value" id="survivalRate">0%</div>
+                            <div class="stat-label">Survival Rate</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 40px 30px 0;">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-bar card-icon"></i>
+                            Tree Health Distribution
+                        </h2>
+                        <div class="chart-container">
+                            <canvas id="healthChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-pie card-icon"></i>
+                            Species Distribution
+                        </h2>
+                        <div class="chart-container">
+                            <canvas id="speciesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Your Trees & Activity -->
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin: 40px 30px 0;">
+                    <!-- Your Trees -->
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">
+                                    <i class="fas fa-tree card-icon"></i>
+                                    Your Adopted Trees
+                                </h2>
+                                <button class="btn btn-outline" onclick="switchPage('trees')">
+                                    <i class="fas fa-eye"></i> View All
+                                </button>
+                            </div>
+                            
+                            <div id="userTreesContainer" class="trees-grid" style="margin-top: 25px;">
+                                <div class="loading">
+                                    <div class="loading-spinner"></div>
+                                    <p style="margin-top: 15px; color: var(--gray);">Loading your green family...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div>
+                        <div class="card">
+                            <h2 class="card-title">
+                                <i class="fas fa-history card-icon"></i>
+                                Recent Activity
+                            </h2>
+                            <div id="activitiesContainer" class="activity-feed">
+                                <!-- Activities will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Stats -->
+                        <div class="card" style="margin-top: 30px; background: linear-gradient(135deg, #E8F5E9, #C8E6C9);">
+                            <h2 class="card-title">
+                                <i class="fas fa-earth-americas card-icon"></i>
+                                Your Impact
+                            </h2>
+                            <div style="margin-top: 20px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                                    <span style="font-weight: 600;">Trees Saved</span>
+                                    <span style="color: var(--primary); font-weight: 700; font-size: 1.2rem;" id="userTreesSaved">0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                                    <span style="font-weight: 600;">CO₂ Sequestered</span>
+                                    <span style="color: var(--primary); font-weight: 700; font-size: 1.2rem;" id="userCO2">0 kg</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="font-weight: 600;">Water Conserved</span>
+                                    <span style="color: var(--primary); font-weight: 700; font-size: 1.2rem;" id="userWater">0L</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Trees Explorer Page -->
+            <div id="treesContent" class="page-content hidden">
+                <div class="card" style="margin: 30px;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-search card-icon"></i>
+                            Tree Explorer
+                        </h2>
+                        <button class="btn btn-primary" onclick="openPlantTreeModal()">
+                            <i class="fas fa-plus"></i> Plant New Tree
+                        </button>
+                    </div>
+                    
+                    <!-- Filters -->
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 25px;">
+                        <input type="text" class="form-control" placeholder="Search trees..." style="flex: 1; min-width: 200px;" id="treeSearch">
+                        <select class="form-control" style="width: 180px;" id="healthFilter">
+                            <option value="">All Health Status</option>
+                            <option value="healthy">🌿 Healthy</option>
+                            <option value="needs-care">⚠️ Needs Care</option>
+                            <option value="critical">🚨 Critical</option>
+                        </select>
+                        <select class="form-control" style="width: 180px;" id="speciesFilter">
+                            <option value="">All Species</option>
+                            <option value="Mango">Mango</option>
+                            <option value="Neem">Neem</option>
+                            <option value="Banyan">Banyan</option>
+                            <option value="Oak">Oak</option>
+                            <option value="Palm">Palm</option>
+                            <option value="Maple">Maple</option>
+                            <option value="Pine">Pine</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="filterTrees()">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <button class="btn btn-outline" onclick="resetFilters()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                    
+                    <!-- Trees Grid -->
+                    <div id="allTreesContainer" class="trees-grid">
+                        <!-- Trees will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map Page -->
+            <div id="mapContent" class="page-content hidden">
+                <div class="card" style="margin: 30px;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-map card-icon"></i>
+                            Interactive Tree Map
+                        </h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="locateUser()">
+                                <i class="fas fa-location-arrow"></i> Locate Me
+                            </button>
+                            <button class="btn btn-secondary" onclick="openPlantTreeModal()">
+                                <i class="fas fa-map-marker"></i> Plant Here
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Map Controls -->
+                    <div class="map-controls">
+                        <button class="btn btn-icon btn-primary" onclick="zoomIn()">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="btn btn-icon btn-primary" onclick="zoomOut()">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Map Container -->
+                    <div class="map-container">
+                        <div id="treeMap"></div>
+                    </div>
+                    
+                    <!-- Map Legend -->
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 20px; height: 20px; background: #4CAF50; border-radius: 50%;"></div>
+                            <span>🌿 Healthy Trees</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 20px; height: 20px; background: #FF9800; border-radius: 50%;"></div>
+                            <span>⚠️ Needs Care</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 20px; height: 20px; background: #F44336; border-radius: 50%;"></div>
+                            <span>🚨 Critical</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 20px; height: 20px; background: #2962FF; border-radius: 50%;"></div>
+                            <span>📍 Your Location</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Plant Tree Page -->
+            <div id="plantContent" class="page-content hidden">
+                <div class="card" style="margin: 30px;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-seedling card-icon"></i>
+                            Plant a New Tree
+                        </h2>
+                        <button class="btn btn-outline" onclick="switchPage('map')">
+                            <i class="fas fa-map"></i> View on Map
+                        </button>
+                    </div>
+                    
+                    <!-- Plant Tree Form -->
+                    <form id="plantTreeForm" style="max-width: 600px; margin: 0 auto;">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tree"></i> Tree Name
+                            </label>
+                            <input type="text" class="form-control" placeholder="Give your tree a name (e.g., Mighty Mango)" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-leaf"></i> Tree Species
+                            </label>
+                            <select class="form-control" required>
+                                <option value="">Select a species</option>
+                                <option value="Mango">Mango (Mangifera indica)</option>
+                                <option value="Neem">Neem (Azadirachta indica)</option>
+                                <option value="Banyan">Banyan (Ficus benghalensis)</option>
+                                <option value="Oak">Oak (Quercus)</option>
+                                <option value="Palm">Palm (Arecaceae)</option>
+                                <option value="Maple">Maple (Acer)</option>
+                                <option value="Pine">Pine (Pinus)</option>
+                                <option value="Cherry">Cherry (Prunus)</option>
+                                <option value="Apple">Apple (Malus domestica)</option>
+                                <option value="Peepal">Peepal (Ficus religiosa)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Location
+                            </label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" class="form-control" placeholder="Address or location name" required>
+                                <button type="button" class="btn btn-outline" onclick="getCurrentLocation()">
+                                    <i class="fas fa-location-arrow"></i> Use My Location
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i> Planting Date
+                            </label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-info-circle"></i> Care Instructions
+                            </label>
+                            <textarea class="form-control" rows="4" placeholder="Special care instructions (watering schedule, sunlight needs, etc.)"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-camera"></i> Upload Photo
+                            </label>
+                            <input type="file" class="form-control" accept="image/*" onchange="previewImage(event)">
+                            <div id="imagePreview" style="margin-top: 10px; display: none;">
+                                <img id="preview" style="max-width: 200px; border-radius: 10px;">
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 15px; margin-top: 30px;">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-seedling"></i> Plant Tree
+                            </button>
+                            <button type="button" class="btn btn-outline btn-block" onclick="switchPage('dashboard')">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Leaderboard Page -->
+            <div id="leaderboardContent" class="page-content hidden">
+                <div class="card" style="margin: 30px;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-trophy card-icon"></i>
+                            Top Guardians Leaderboard
+                        </h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline" onclick="switchLeaderboard('weekly')">
+                                Weekly
+                            </button>
+                            <button class="btn btn-outline" onclick="switchLeaderboard('monthly')">
+                                Monthly
+                            </button>
+                            <button class="btn btn-primary" onclick="switchLeaderboard('alltime')">
+                                All Time
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Leaderboard -->
+                    <div id="leaderboardContainer">
+                        <!-- Leaderboard will be loaded here -->
+                    </div>
+                    
+                    <!-- Your Position -->
+                    <div class="card" style="margin-top: 30px; background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white;">
+                        <h3 style="margin-bottom: 20px;">
+                            <i class="fas fa-user"></i> Your Position
+                        </h3>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-size: 1.2rem; font-weight: 600;" id="userRank">#--</div>
+                                <div style="opacity: 0.9;">Rank</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.2rem; font-weight: 600;" id="userTotalPoints">0</div>
+                                <div style="opacity: 0.9;">Total Points</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.2rem; font-weight: 600;" id="userLevel">Beginner</div>
+                                <div style="opacity: 0.9;">Level</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Badges Page -->
+            <div id="badgesContent" class="page-content hidden">
+                <div class="card" style="margin: 30px;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-award card-icon"></i>
+                            Your Badges & Achievements
+                        </h2>
+                        <button class="btn btn-outline" onclick="showAllBadges()">
+                            <i class="fas fa-eye"></i> View All Badges
+                        </button>
+                    </div>
+                    
+                    <!-- Earned Badges -->
+                    <h3 style="margin: 30px 0 20px; color: var(--dark);">
+                        <i class="fas fa-check-circle" style="color: var(--primary);"></i>
+                        Badges Earned
+                    </h3>
+                    <div id="earnedBadges" class="badges-grid">
+                        <!-- Earned badges will be loaded here -->
+                    </div>
+                    
+                    <!-- Available Badges -->
+                    <h3 style="margin: 40px 0 20px; color: var(--dark);">
+                        <i class="fas fa-lock" style="color: var(--gray);"></i>
+                        Available Badges to Earn
+                    </h3>
+                    <div id="availableBadges" class="badges-grid">
+                        <!-- Available badges will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Page -->
+            <div id="profileContent" class="page-content hidden">
+                <div class="card" style="margin: 30px;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-user card-icon"></i>
+                            Your Profile
+                        </h2>
+                        <button class="btn btn-outline" onclick="editProfile()">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 40px; margin-top: 30px;">
+                        <!-- Profile Info -->
+                        <div>
+                            <div style="text-align: center;">
+                                <div class="user-avatar" style="width: 120px; height: 120px; margin: 0 auto 20px; font-size: 3rem;">
+                                    E
+                                </div>
+                                <h2 id="profileName">Eco Warrior</h2>
+                                <p id="profileEmail" style="color: var(--gray); margin-bottom: 20px;">demo@greenchain.com</p>
+                                <div style="background: var(--light); padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                                    <div style="font-size: 2.5rem; color: var(--primary); font-weight: 800;" id="profilePoints">0</div>
+                                    <div style="color: var(--gray);">Total Points</div>
+                                </div>
+                            </div>
+                            
+                            <!-- QR Code -->
+                            <div class="qr-code mt-3">
+                                <div id="profileQRCode"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Details -->
+                        <div>
+                            <h3 style="margin-bottom: 20px; color: var(--dark);">
+                                <i class="fas fa-chart-line"></i>
+                                Your Statistics
+                            </h3>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px;">
+                                <div class="stat-card" style="padding: 20px;">
+                                    <div class="stat-value" id="profileTrees">0</div>
+                                    <div class="stat-label">Trees Adopted</div>
+                                </div>
+                                <div class="stat-card" style="padding: 20px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <div class="stat-value" id="profileCare">0</div>
+                                    <div class="stat-label">Care Activities</div>
+                                </div>
+                                <div class="stat-card" style="padding: 20px; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                    <div class="stat-value" id="profileDays">0</div>
+                                    <div class="stat-label">Days Active</div>
+                                </div>
+                                <div class="stat-card" style="padding: 20px; background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                    <div class="stat-value" id="profileBadges">0</div>
+                                    <div class="stat-label">Badges Earned</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Activity Chart -->
+                            <h3 style="margin: 30px 0 20px; color: var(--dark);">
+                                <i class="fas fa-chart-bar"></i>
+                                Monthly Activity
+                            </h3>
+                            <div class="chart-container">
+                                <canvas id="activityChart"></canvas>
+                            </div>
+                            
+                            <!-- Account Settings -->
+                            <h3 style="margin: 30px 0 20px; color: var(--dark);">
+                                <i class="fas fa-cog"></i>
+                                Account Settings
+                            </h3>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button class="btn btn-outline" onclick="changePassword()">
+                                    <i class="fas fa-key"></i> Change Password
+                                </button>
+                                <button class="btn btn-outline" onclick="exportData()">
+                                    <i class="fas fa-download"></i> Export Data
+                                </button>
+                                <button class="btn btn-outline" onclick="showNotification('info', 'Notifications settings coming soon!')">
+                                    <i class="fas fa-bell"></i> Notifications
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteAccount()">
+                                    <i class="fas fa-trash"></i> Delete Account
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div style="text-align: center; padding: 40px 30px; color: var(--gray); font-size: 0.9rem;">
+            <p style="margin-bottom: 10px;">
+                <strong>🌍 GreenChain Impact:</strong> 
+                <span id="globalTrees">0</span> trees saved • 
+                <span id="globalCO2">0</span> tons of CO₂ sequestered • 
+                <span id="globalUsers">0</span> active guardians
+            </p>
+            <p>
+                <i class="fas fa-sync-alt" style="margin-right: 5px;"></i>
+                Live dashboard • Last updated: 
+                <span id="lastUpdated" style="color: var(--primary); font-weight: 600;">Just now</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- ========== MODALS ========== -->
+    <!-- Tree Detail Modal -->
+    <div id="treeDetailModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('treeDetailModal')">&times;</button>
+            <div id="treeDetailContent">
+                <!-- Tree details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Plant Tree Modal -->
+    <div id="plantTreeModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('plantTreeModal')">&times;</button>
+            <h2 style="margin-bottom: 30px; color: var(--dark);">
+                <i class="fas fa-seedling" style="color: var(--primary);"></i>
+                Plant a New Tree
+            </h2>
+            <form id="quickPlantForm">
+                <!-- Form will be loaded here -->
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qrScannerModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('qrScannerModal')">&times;</button>
+            <h2 style="margin-bottom: 30px; color: var(--dark);">
+                <i class="fas fa-qrcode" style="color: var(--primary);"></i>
+                Scan Tree QR Code
+            </h2>
+            <div style="text-align: center; padding: 40px;">
+                <div style="font-size: 5rem; margin-bottom: 20px;">
+                    📱
+                </div>
+                <p style="margin-bottom: 30px; color: var(--gray);">
+                    Point your camera at the tree's QR code to scan
+                </p>
+                <button class="btn btn-primary" onclick="simulateQRScan()">
+                    <i class="fas fa-camera"></i> Start Scanning
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('reportModal')">&times;</button>
+            <h2 style="margin-bottom: 30px; color: var(--dark);">
+                <i class="fas fa-flag" style="color: var(--primary);"></i>
+                Report an Issue
+            </h2>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label class="form-label">Issue Type</label>
+                    <select class="form-control" required>
+                        <option value="">Select issue type</option>
+                        <option value="tree-damage">Tree Damage</option>
+                        <option value="pest-infestation">Pest Infestation</option>
+                        <option value="disease">Disease</option>
+                        <option value="vandalism">Vandalism</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" rows="4" placeholder="Describe the issue in detail..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Upload Photo (Optional)</label>
+                    <input type="file" class="form-control" accept="image/*">
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-paper-plane"></i> Submit Report
+                    </button>
+                    <button type="button" class="btn btn-outline btn-block" onclick="closeModal('reportModal')">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // ===== GLOBAL VARIABLES =====
+        let currentUser = null;
+        let trees = [];
+        let activities = [];
+        let map = null;
+        let markers = [];
+        let charts = {};
+        
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🌱 GreenChain Initializing...');
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Check for saved user
+            checkAuth();
+            
+            // Initialize demo data
+            initializeDemoData();
+            
+            // Auto login for demo after 3 seconds
+            setTimeout(() => {
+                if (!currentUser && document.getElementById('authPage').classList.contains('auth-container')) {
+                    showNotification('info', '🎮 Try the demo! Auto-login in 30 seconds...', 30000);
+                    setTimeout(() => {
+                        demoLogin();
+                    }, 30000);
+                }
+            }, 1000);
+        });
+
+        // ===== AUTHENTICATION =====
+        function checkAuth() {
+            const userData = localStorage.getItem('greenchain_user');
+            
+            if (userData) {
+                try {
+                    currentUser = JSON.parse(userData);
+                    showDashboard();
+                    loadDashboardData();
+                } catch (error) {
+                    console.error('Auth error:', error);
+                    logout();
+                }
+            }
+        }
+
+        function login(email, password) {
+            showLoading();
+            
+            // Simulate API call
+            setTimeout(() => {
+                const user = {
+                    id: 1,
+                    name: email.split('@')[0] || 'Green Guardian',
+                    email: email,
+                    points: 420,
+                    treesAdopted: 8,
+                    badges: ['🌱 First Tree', '🏆 Weekly Hero', '💧 Water Master'],
+                    role: 'user',
+                    joinDate: new Date().toISOString(),
+                    lastActive: new Date().toISOString()
+                };
+                
+                localStorage.setItem('greenchain_user', JSON.stringify(user));
+                currentUser = user;
+                
+                showNotification('success', '🎉 Welcome to GreenChain!', 3000);
+                hideLoading();
+                
+                // Show confetti
+                createConfetti();
+                
+                // Redirect to dashboard
+                setTimeout(() => {
+                    showDashboard();
+                    loadDashboardData();
+                }, 1000);
+            }, 1000);
+        }
+
+        function register(name, email, password) {
+            showLoading();
+            
+            setTimeout(() => {
+                const user = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    points: 100,
+                    treesAdopted: 0,
+                    badges: ['🌱 Welcome'],
+                    role: document.getElementById('regRole').value,
+                    joinDate: new Date().toISOString(),
+                    lastActive: new Date().toISOString()
+                };
+                
+                localStorage.setItem('greenchain_user', JSON.stringify(user));
+                currentUser = user;
+                
+                showNotification('success', '✅ Account created successfully!', 3000);
+                hideLoading();
+                
+                createConfetti();
+                
+                setTimeout(() => {
+                    showDashboard();
+                    loadDashboardData();
+                }, 1000);
+            }, 1000);
+        }
+
+        function demoLogin() {
+            const demoUser = {
+                id: 999,
+                name: "Eco Warrior",
+                email: "demo@greenchain.com",
+                points: 420,
+                treesAdopted: 8,
+                badges: ['🌱 First Tree', '🏆 Weekly Hero', '💧 Water Master', '🛡️ Tree Savior', '🌍 Planet Protector'],
+                role: "user",
+                joinDate: "2024-01-01",
+                lastActive: new Date().toISOString()
+            };
+            
+            localStorage.setItem('greenchain_user', JSON.stringify(demoUser));
+            currentUser = demoUser;
+            
+            showNotification('success', '🎮 Demo mode activated!', 2000);
+            createConfetti();
+            
+            setTimeout(() => {
+                showDashboard();
+                loadDashboardData();
+            }, 1000);
+        }
+
+        function logout() {
+            localStorage.removeItem('greenchain_user');
+            currentUser = null;
+            
+            showNotification('info', '👋 Logged out successfully', 2000);
+            
+            setTimeout(() => {
+                document.getElementById('dashboardPage').classList.add('hidden');
+                document.getElementById('authPage').classList.remove('auth-container');
+                document.getElementById('authPage').classList.add('auth-container');
+                switchTab('login');
+            }, 1000);
+        }
+
+        // ===== UI FUNCTIONS =====
+        function showDashboard() {
+            document.getElementById('authPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.remove('hidden');
+            updateUserInfo();
+        }
+
+        function switchPage(page) {
+            // Update active tab
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show selected page
+            document.getElementById(page + 'Content').classList.remove('hidden');
+            
+            // Load page data
+            switch(page) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'trees':
+                    loadAllTrees();
+                    break;
+                case 'map':
+                    initializeMap();
+                    break;
+                case 'leaderboard':
+                    loadLeaderboard();
+                    break;
+                case 'badges':
+                    loadBadges();
+                    break;
+                case 'profile':
+                    loadProfile();
+                    break;
+            }
+        }
+
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                loginTab.className = 'btn btn-primary';
+                registerTab.className = 'btn btn-outline';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                loginTab.className = 'btn btn-outline';
+                registerTab.className = 'btn btn-primary';
+            }
+        }
+
+        function updateUserInfo() {
+            if (!currentUser) return;
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userPoints').textContent = currentUser.points;
+            document.getElementById('userTrees').textContent = currentUser.treesAdopted || 0;
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+        }
+
+        // ===== DASHBOARD FUNCTIONS =====
+        function loadDashboardData() {
+            updateGlobalStats();
+            loadUserTrees();
+            loadActivities();
+            updateUserImpact();
+            initializeCharts();
+        }
+
+        function updateGlobalStats() {
+            const stats = {
+                totalTrees: trees.length,
+                healthyTrees: trees.filter(t => t.health === 'healthy').length,
+                needsCare: trees.filter(t => t.health === 'needs-care').length,
+                critical: trees.filter(t => t.health === 'critical').length,
+                estimatedCO2: trees.length * 250,
+                activeUsers: Math.floor(Math.random() * 100) + 50,
+                survivalRate: 94.5
+            };
+            
+            document.getElementById('totalTrees').textContent = stats.totalTrees;
+            document.getElementById('healthyTrees').textContent = stats.healthyTrees;
+            document.getElementById('needsCare').textContent = stats.needsCare;
+            document.getElementById('totalCO2').textContent = (stats.estimatedCO2 / 1000).toFixed(1) + ' tons';
+            document.getElementById('activeUsers').textContent = stats.activeUsers;
+            document.getElementById('survivalRate').textContent = stats.survivalRate + '%';
+            
+            // Update global footer
+            document.getElementById('globalTrees').textContent = stats.totalTrees;
+            document.getElementById('globalCO2').textContent = (stats.estimatedCO2 / 1000).toFixed(1);
+            document.getElementById('globalUsers').textContent = stats.activeUsers;
+        }
+
+        function loadUserTrees() {
+            const userTrees = trees.filter(tree => tree.adoptedBy === currentUser.id).slice(0, 4);
+            const container = document.getElementById('userTreesContainer');
+            
+            if (userTrees.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <i class="fas fa-tree" style="font-size: 3rem; color: #ccc; margin-bottom: 20px;"></i>
+                        <h3>No Trees Adopted Yet</h3>
+                        <p>Start your journey by adopting your first tree!</p>
+                        <button class="btn btn-primary" onclick="switchPage('trees')" style="margin-top: 20px;">
+                            <i class="fas fa-tree"></i> Browse Trees
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = userTrees.map(tree => `
+                <div class="card tree-card ${tree.health}" onclick="showTreeDetail(${tree.id})">
+                    <div class="tree-header">
+                        <h3 class="tree-name">${tree.name}</h3>
+                        <span class="health-badge health-${tree.health}">
+                            ${tree.health === 'healthy' ? '🌿 Healthy' : 
+                              tree.health === 'needs-care' ? '⚠️ Needs Care' : '🚨 Critical'}
+                        </span>
+                    </div>
+                    <div class="tree-details">
+                        <div class="tree-detail">
+                            <span>Species</span>
+                            <strong>${tree.species}</strong>
+                        </div>
+                        <div class="tree-detail">
+                            <span>Location</span>
+                            <strong>${tree.location}</strong>
+                        </div>
+                        <div class="tree-detail">
+                            <span>Last Watered</span>
+                            <strong>${tree.lastWatered}</strong>
+                        </div>
+                    </div>
+                    <div class="tree-actions">
+                        <button class="btn btn-primary" onclick="logTreeCare(${tree.id}, 'water', event)">
+                            <i class="fas fa-tint"></i> Water
+                        </button>
+                        <button class="btn btn-secondary" onclick="logTreeCare(${tree.id}, 'health-check', event)">
+                            <i class="fas fa-heartbeat"></i> Check
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadAllTrees() {
+            const container = document.getElementById('allTreesContainer');
+            container.innerHTML = trees.map(tree => `
+                <div class="card tree-card ${tree.health}" onclick="showTreeDetail(${tree.id})">
+                    <div class="tree-header">
+                        <h3 class="tree-name">${tree.name}</h3>
+                        <span class="health-badge health-${tree.health}">
+                            ${tree.health === 'healthy' ? '🌿 Healthy' : 
+                              tree.health === 'needs-care' ? '⚠️ Needs Care' : '🚨 Critical'}
+                        </span>
+                    </div>
+                    <div class="tree-details">
+                        <div class="tree-detail">
+                            <span>Species</span>
+                            <strong>${tree.species}</strong>
+                        </div>
+                        <div class="tree-detail">
+                            <span>Location</span>
+                            <strong>${tree.location}</strong>
+                        </div>
+                        <div class="tree-detail">
+                            <span>Status</span>
+                            <strong>${tree.adoptedBy ? '✅ Adopted' : '🌱 Available'}</strong>
+                        </div>
+                    </div>
+                    <div class="tree-actions">
+                        ${tree.adoptedBy ? `
+                            <button class="btn btn-outline" disabled>
+                                ✅ Adopted
+                            </button>
+                        ` : `
+                            <button class="btn btn-primary" onclick="adoptTree(${tree.id}, event)">
+                                <i class="fas fa-hands"></i> Adopt
+                            </button>
+                        `}
+                        <button class="btn btn-secondary" onclick="logTreeCare(${tree.id}, 'water', event)">
+                            <i class="fas fa-tint"></i> Water
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadActivities() {
+            const container = document.getElementById('activitiesContainer');
+            const userActivities = activities.filter(a => a.userId === currentUser.id).slice(0, 5);
+            
+            if (userActivities.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray);">
+                        <i class="fas fa-history" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                        <p>No activities yet. Start caring for trees!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = userActivities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-icon ${activity.type}">
+                        ${activity.type === 'water' ? '💧' : 
+                          activity.type === 'adopt' ? '🌱' : 
+                          activity.type === 'care' ? '🏥' : '🌿'}
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.description}</div>
+                        <div class="activity-time">${formatTime(activity.timestamp)}</div>
+                    </div>
+                    <div style="color: var(--primary); font-weight: 600;">
+                        +${activity.points}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateUserImpact() {
+            const userTrees = trees.filter(t => t.adoptedBy === currentUser.id).length;
+            const userActivities = activities.filter(a => a.userId === currentUser.id).length;
+            
+            document.getElementById('userTreesSaved').textContent = userTrees;
+            document.getElementById('userCO2').textContent = (userTrees * 250) + ' kg';
+            document.getElementById('userWater').textContent = (userActivities * 10) + 'L';
+            
+            // Update profile stats
+            document.getElementById('profileTrees').textContent = userTrees;
+            document.getElementById('profileCare').textContent = userActivities;
+            document.getElementById('profileDays').textContent = Math.floor(Math.random() * 365) + 1;
+            document.getElementById('profileBadges').textContent = currentUser.badges.length;
+            document.getElementById('profilePoints').textContent = currentUser.points;
+        }
+
+        // ===== TREE FUNCTIONS =====
+        function adoptTree(treeId, event) {
+            event.stopPropagation();
+            
+            const tree = trees.find(t => t.id === treeId);
+            if (!tree) return;
+            
+            if (tree.adoptedBy) {
+                showNotification('warning', 'This tree is already adopted!');
+                return;
+            }
+            
+            tree.adoptedBy = currentUser.id;
+            tree.adoptedDate = new Date().toISOString().split('T')[0];
+            
+            // Update user
+            currentUser.treesAdopted = (currentUser.treesAdopted || 0) + 1;
+            currentUser.points += 50;
+            localStorage.setItem('greenchain_user', JSON.stringify(currentUser));
+            
+            // Add activity
+            activities.push({
+                id: activities.length + 1,
+                userId: currentUser.id,
+                type: 'adopt',
+                description: `Adopted ${tree.name}`,
+                points: 50,
+                timestamp: new Date().toISOString()
+            });
+            
+            updateUserInfo();
+            updateUserImpact();
+            loadUserTrees();
+            loadAllTrees();
+            
+            showNotification('success', `🌳 You adopted ${tree.name}! +50 points`, 3000);
+            createConfetti();
+            
+            // Update map if open
+            if (map) {
+                updateMapMarkers();
+            }
+        }
+
+        function logTreeCare(treeId, type, event) {
+            if (event) event.stopPropagation();
+            
+            const tree = trees.find(t => t.id === treeId);
+            if (!tree) return;
+            
+            const points = type === 'water' ? 10 : 20;
+            const descriptions = {
+                'water': `Watered ${tree.name}`,
+                'health-check': `Health check for ${tree.name}`,
+                'mulch': `Mulched ${tree.name}`,
+                'prune': `Pruned ${tree.name}`
+            };
+            
+            // Update tree
+            if (type === 'water') {
+                tree.lastWatered = new Date().toISOString().split('T')[0];
+                tree.needsWater = false;
+            }
+            
+            // Update user
+            currentUser.points += points;
+            localStorage.setItem('greenchain_user', JSON.stringify(currentUser));
+            
+            // Add activity
+            activities.push({
+                id: activities.length + 1,
+                userId: currentUser.id,
+                type: type,
+                description: descriptions[type] || `Cared for ${tree.name}`,
+                points: points,
+                timestamp: new Date().toISOString()
+            });
+            
+            updateUserInfo();
+            updateUserImpact();
+            loadActivities();
+            
+            showNotification('success', `💚 ${descriptions[type]}! +${points} points`, 3000);
+            
+            // Visual feedback
+            if (event) {
+                const button = event.target.closest('button');
+                if (button) {
+                    button.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        button.style.transform = 'scale(1)';
+                    }, 200);
+                }
+            }
+        }
+
+        function logQuickAction(action) {
+            const points = 10;
+            const descriptions = {
+                'water': 'Logged watering for all trees',
+                'health-check': 'Completed health checks',
+                'mulch': 'Applied mulch to trees',
+                'prune': 'Pruned trees'
+            };
+            
+            currentUser.points += points;
+            localStorage.setItem('greenchain_user', JSON.stringify(currentUser));
+            
+            activities.push({
+                id: activities.length + 1,
+                userId: currentUser.id,
+                type: action,
+                description: descriptions[action] || 'Completed quick action',
+                points: points,
+                timestamp: new Date().toISOString()
+            });
+            
+            updateUserInfo();
+            updateUserImpact();
+            loadActivities();
+            
+            showNotification('success', `⚡ Quick action completed! +${points} points`, 3000);
+        }
+
+        function showTreeDetail(treeId) {
+            const tree = trees.find(t => t.id === treeId);
+            if (!tree) return;
+            
+            const modalContent = document.getElementById('treeDetailContent');
+            modalContent.innerHTML = `
+                <h2 style="margin-bottom: 20px; color: var(--dark);">
+                    ${tree.name}
+                    <span class="health-badge health-${tree.health}" style="margin-left: 15px;">
+                        ${tree.health === 'healthy' ? '🌿 Healthy' : 
+                          tree.health === 'needs-care' ? '⚠️ Needs Care' : '🚨 Critical'}
+                    </span>
+                </h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: var(--dark);">
+                            <i class="fas fa-info-circle"></i> Tree Information
+                        </h3>
+                        <div style="background: var(--light); padding: 20px; border-radius: 15px;">
+                            <div style="margin-bottom: 15px;">
+                                <strong>Species:</strong> ${tree.species}
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <strong>Location:</strong> ${tree.location}
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <strong>Planted:</strong> ${tree.plantedDate}
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <strong>Last Watered:</strong> ${tree.lastWatered}
+                            </div>
+                            <div>
+                                <strong>Status:</strong> ${tree.adoptedBy ? 'Adopted' : 'Available for adoption'}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: var(--dark);">
+                            <i class="fas fa-chart-line"></i> Health Metrics
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="treeHealthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 15px; color: var(--dark);">
+                        <i class="fas fa-qrcode"></i> Tree QR Code
+                    </h3>
+                    <div class="qr-code">
+                        <div id="treeQRCode"></div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px;">
+                    ${tree.adoptedBy === currentUser.id ? `
+                        <button class="btn btn-primary" onclick="logTreeCare(${tree.id}, 'water')">
+                            <i class="fas fa-tint"></i> Water Tree
+                        </button>
+                        <button class="btn btn-secondary" onclick="logTreeCare(${tree.id}, 'health-check')">
+                            <i class="fas fa-heartbeat"></i> Health Check
+                        </button>
+                        <button class="btn btn-outline" onclick="showTreeHistory(${tree.id})">
+                            <i class="fas fa-history"></i> View History
+                        </button>
+                    ` : tree.adoptedBy ? `
+                        <button class="btn btn-outline" disabled>
+                            ✅ Already Adopted
+                        </button>
+                    ` : `
+                        <button class="btn btn-primary" onclick="adoptTree(${tree.id}, event)">
+                            <i class="fas fa-hands"></i> Adopt This Tree
+                        </button>
+                        <button class="btn btn-outline" onclick="showTreeHistory(${tree.id})">
+                            <i class="fas fa-history"></i> View History
+                        </button>
+                    `}
+                    <button class="btn btn-outline" onclick="closeModal('treeDetailModal')">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            `;
+            
+            // Generate QR code
+            setTimeout(() => {
+                if (QRCode) {
+                    new QRCode(document.getElementById('treeQRCode'), {
+                        text: `GreenChain Tree: ${tree.name} (ID: ${tree.id})`,
+                        width: 150,
+                        height: 150
+                    });
+                }
+                
+                // Create health chart
+                createTreeHealthChart(tree);
+            }, 100);
+            
+            openModal('treeDetailModal');
+        }
+
+        // ===== MAP FUNCTIONS =====
+        function initializeMap() {
+            if (map) {
+                map.remove();
+                markers = [];
+            }
+            
+            map = L.map('treeMap').setView([12.9716, 77.5946], 13);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            updateMapMarkers();
+            
+            // Add user location if available
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const userLatLng = [position.coords.latitude, position.coords.longitude];
+                    L.marker(userLatLng, {
+                        icon: L.divIcon({
+                            className: 'user-location-marker',
+                            html: '<div style="background: #2962FF; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.3);"></div>',
+                            iconSize: [20, 20]
+                        })
+                    }).addTo(map)
+                    .bindPopup('📍 Your Location')
+                    .openPopup();
+                    
+                    map.setView(userLatLng, 15);
+                });
+            }
+        }
+
+        function updateMapMarkers() {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+            
+            // Add tree markers
+            trees.forEach(tree => {
+                if (!tree.lat || !tree.lng) return;
+                
+                const markerColor = tree.health === 'healthy' ? '#4CAF50' : 
+                                   tree.health === 'needs-care' ? '#FF9800' : '#F44336';
+                
+                const marker = L.marker([tree.lat, tree.lng], {
+                    icon: L.divIcon({
+                        className: 'tree-marker',
+                        html: `<div style="background: ${markerColor}; width: 25px; height: 25px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;">🌲</div>`,
+                        iconSize: [25, 25]
+                    })
+                }).addTo(map);
+                
+                marker.bindPopup(`
+                    <strong>${tree.name}</strong><br>
+                    Species: ${tree.species}<br>
+                    Health: ${tree.health === 'healthy' ? '🌿 Healthy' : tree.health === 'needs-care' ? '⚠️ Needs Care' : '🚨 Critical'}<br>
+                    ${tree.adoptedBy ? '✅ Adopted' : '🌱 Available'}<br>
+                    <button onclick="showTreeDetail(${tree.id})" style="margin-top: 10px; padding: 5px 10px; background: #00C853; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        View Details
+                    </button>
+                `);
+                
+                markers.push(marker);
+            });
+        }
+
+        function locateUser() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    map.setView([position.coords.latitude, position.coords.longitude], 15);
+                    showNotification('success', '📍 Location found!', 2000);
+                });
+            } else {
+                showNotification('error', 'Geolocation not supported by your browser');
+            }
+        }
+
+        function zoomIn() {
+            if (map) map.zoomIn();
+        }
+
+        function zoomOut() {
+            if (map) map.zoomOut();
+        }
+
+        // ===== CHARTS =====
+        function initializeCharts() {
+            // Health Distribution Chart
+            const healthCtx = document.getElementById('healthChart').getContext('2d');
+            const healthData = {
+                healthy: trees.filter(t => t.health === 'healthy').length,
+                needsCare: trees.filter(t => t.health === 'needs-care').length,
+                critical: trees.filter(t => t.health === 'critical').length
+            };
+            
+            charts.healthChart = new Chart(healthCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['🌿 Healthy', '⚠️ Needs Care', '🚨 Critical'],
+                    datasets: [{
+                        data: [healthData.healthy, healthData.needsCare, healthData.critical],
+                        backgroundColor: ['#4CAF50', '#FF9800', '#F44336'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Species Distribution Chart
+            const speciesCtx = document.getElementById('speciesChart').getContext('2d');
+            const speciesCount = {};
+            trees.forEach(tree => {
+                speciesCount[tree.species] = (speciesCount[tree.species] || 0) + 1;
+            });
+            
+            charts.speciesChart = new Chart(speciesCtx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(speciesCount),
+                    datasets: [{
+                        data: Object.values(speciesCount),
+                        backgroundColor: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Activity Chart for Profile
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            const monthlyData = Array(12).fill(0);
+            activities.forEach(activity => {
+                const month = new Date(activity.timestamp).getMonth();
+                monthlyData[month]++;
+            });
+            
+            charts.activityChart = new Chart(activityCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Monthly Activities',
+                        data: monthlyData,
+                        backgroundColor: 'rgba(0, 200, 83, 0.1)',
+                        borderColor: 'var(--primary)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                display: true,
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createTreeHealthChart(tree) {
+            const ctx = document.getElementById('treeHealthChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Health', 'Growth', 'Hydration', 'Nutrients', 'Sunlight', 'Protection'],
+                    datasets: [{
+                        label: 'Tree Health Metrics',
+                        data: [
+                            tree.health === 'healthy' ? 90 : tree.health === 'needs-care' ? 60 : 30,
+                            75, 80, 65, 85, 70
+                        ],
+                        backgroundColor: 'rgba(0, 200, 83, 0.2)',
+                        borderColor: 'var(--primary)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'var(--primary)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ===== LEADERBOARD =====
+        function loadLeaderboard() {
+            const container = document.getElementById('leaderboardContainer');
+            const leaderboard = [
+                { name: 'Green Warrior', points: 1240, trees: 12, level: 'Master' },
+                { name: 'Eco Guardian', points: 980, trees: 8, level: 'Expert' },
+                { name: 'Tree Savior', points: 750, trees: 6, level: 'Advanced' },
+                { name: 'Nature Lover', points: 620, trees: 5, level: 'Intermediate' },
+                { name: 'Earth Protector', points: 480, trees: 4, level: 'Beginner' }
+            ];
+            
+            // Add current user if not in top 5
+            if (!leaderboard.find(u => u.name === currentUser.name)) {
+                leaderboard.push({
+                    name: currentUser.name,
+                    points: currentUser.points,
+                    trees: currentUser.treesAdopted || 0,
+                    level: getLevel(currentUser.points)
+                });
+            }
+            
+            container.innerHTML = leaderboard.map((user, index) => `
+                <div class="activity-item" style="animation-delay: ${index * 0.1}s;">
+                    <div class="activity-icon adopt" style="background: ${index === 0 ? 'linear-gradient(45deg, #FFD700, #FFA500)' : 
+                                                             index === 1 ? 'linear-gradient(45deg, #C0C0C0, #A9A9A9)' : 
+                                                             index === 2 ? 'linear-gradient(45deg, #CD7F32, #8B4513)' : 
+                                                             'linear-gradient(45deg, var(--primary), var(--secondary))'}; 
+                                                   color: white;">
+                        ${index + 1}
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${user.name}</div>
+                        <div class="activity-details">
+                            <span style="color: var(--primary); font-weight: 600;">${user.points} points</span>
+                            • ${user.trees} trees • Level: ${user.level}
+                        </div>
+                    </div>
+                    <div style="color: var(--primary); font-weight: 600; font-size: 1.1rem;">
+                        ${user.points}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update user position
+            const userRank = leaderboard.findIndex(u => u.name === currentUser.name) + 1;
+            document.getElementById('userRank').textContent = `#${userRank}`;
+            document.getElementById('userTotalPoints').textContent = currentUser.points;
+            document.getElementById('userLevel').textContent = getLevel(currentUser.points);
+        }
+
+        function getLevel(points) {
+            if (points >= 1000) return 'Master';
+            if (points >= 500) return 'Expert';
+            if (points >= 250) return 'Advanced';
+            if (points >= 100) return 'Intermediate';
+            return 'Beginner';
+        }
+
+        // ===== BADGES =====
+        function loadBadges() {
+            const allBadges = [
+                { id: 1, name: 'First Tree', icon: '🌱', description: 'Adopt your first tree', earned: currentUser.badges.includes('🌱 First Tree') },
+                { id: 2, name: 'Water Master', icon: '💧', description: 'Water trees 50 times', earned: currentUser.badges.includes('💧 Water Master') },
+                { id: 3, name: 'Weekly Hero', icon: '🏆', description: 'Active for 7 consecutive days', earned: currentUser.badges.includes('🏆 Weekly Hero') },
+                { id: 4, name: 'Tree Savior', icon: '🛡️', description: 'Save 5 critical trees', earned: currentUser.badges.includes('🛡️ Tree Savior') },
+                { id: 5, name: 'Planet Protector', icon: '🌍', description: 'Adopt 10+ trees', earned: currentUser.badges.includes('🌍 Planet Protector') },
+                { id: 6, name: 'Community Leader', icon: '👑', description: 'Top 10 in leaderboard', earned: false },
+                { id: 7, name: 'Seasoned Gardener', icon: '🌿', description: '100+ care activities', earned: false },
+                { id: 8, name: 'Eco Ambassador', icon: '🎖️', description: 'Refer 5 friends', earned: false }
+            ];
+            
+            const earnedContainer = document.getElementById('earnedBadges');
+            const availableContainer = document.getElementById('availableBadges');
+            
+            earnedContainer.innerHTML = allBadges
+                .filter(badge => badge.earned)
+                .map(badge => `
+                    <div class="badge-card">
+                        <div class="badge-icon">${badge.icon}</div>
+                        <div class="badge-name">${badge.name}</div>
+                        <div class="badge-desc">${badge.description}</div>
+                    </div>
+                `).join('');
+            
+            availableContainer.innerHTML = allBadges
+                .filter(badge => !badge.earned)
+                .map(badge => `
+                    <div class="badge-card" style="opacity: 0.7;">
+                        <div class="badge-icon">${badge.icon}</div>
+                        <div class="badge-name">${badge.name}</div>
+                        <div class="badge-desc">${badge.description}</div>
+                    </div>
+                `).join('');
+        }
+
+        // ===== PROFILE =====
+        function loadProfile() {
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            
+            // Generate QR code
+            setTimeout(() => {
+                if (QRCode) {
+                    new QRCode(document.getElementById('profileQRCode'), {
+                        text: `GreenChain User: ${currentUser.name} (ID: ${currentUser.id})`,
+                        width: 150,
+                        height: 150
+                    });
+                }
+            }, 100);
+        }
+
+        // ===== MODAL FUNCTIONS =====
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function openPlantTreeModal() {
+            const form = document.getElementById('quickPlantForm');
+            form.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-tree"></i> Tree Name
+                    </label>
+                    <input type="text" class="form-control" placeholder="Give your tree a name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-leaf"></i> Species
+                    </label>
+                    <select class="form-control" required>
+                        <option value="Mango">Mango</option>
+                        <option value="Neem">Neem</option>
+                        <option value="Banyan">Banyan</option>
+                        <option value="Oak">Oak</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-map-marker-alt"></i> Location
+                    </label>
+                    <input type="text" class="form-control" placeholder="Enter location" required>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-seedling"></i> Plant Tree
+                    </button>
+                    <button type="button" class="btn btn-outline btn-block" onclick="closeModal('plantTreeModal')">
+                        Cancel
+                    </button>
+                </div>
+            `;
+            
+            form.onsubmit = function(e) {
+                e.preventDefault();
+                plantNewTree();
+                return false;
+            };
+            
+            openModal('plantTreeModal');
+        }
+
+        function plantNewTree() {
+            const form = document.getElementById('quickPlantForm');
+            const name = form.querySelector('input[type="text"]').value;
+            const species = form.querySelector('select').value;
+            const location = form.querySelectorAll('input[type="text"]')[1].value;
+            
+            const newTree = {
+                id: trees.length + 1,
+                name: name,
+                species: species,
+                health: 'healthy',
+                location: location,
+                plantedDate: new Date().toISOString().split('T')[0],
+                lastWatered: new Date().toISOString().split('T')[0],
+                needsWater: false,
+                adoptedBy: null,
+                lat: 12.9716 + (Math.random() - 0.5) * 0.1,
+                lng: 77.5946 + (Math.random() - 0.5) * 0.1
+            };
+            
+            trees.push(newTree);
+            
+            // Update user
+            currentUser.points += 100;
+            localStorage.setItem('greenchain_user', JSON.stringify(currentUser));
+            
+            // Add activity
+            activities.push({
+                id: activities.length + 1,
+                userId: currentUser.id,
+                type: 'plant',
+                description: `Planted ${name}`,
+                points: 100,
+                timestamp: new Date().toISOString()
+            });
+            
+            updateUserInfo();
+            updateUserImpact();
+            loadAllTrees();
+            loadUserTrees();
+            
+            if (map) {
+                updateMapMarkers();
+            }
+            
+            closeModal('plantTreeModal');
+            showNotification('success', `🌱 ${name} planted successfully! +100 points`, 3000);
+            createConfetti();
+        }
+
+        function openQRScanner() {
+            openModal('qrScannerModal');
+        }
+
+        function simulateQRScan() {
+            setTimeout(() => {
+                const randomTree = trees[Math.floor(Math.random() * trees.length)];
+                closeModal('qrScannerModal');
+                showTreeDetail(randomTree.id);
+                showNotification('success', `📱 Scanned ${randomTree.name}`, 2000);
+            }, 1500);
+        }
+
+        function openReportModal() {
+            openModal('reportModal');
+            
+            document.getElementById('reportForm').onsubmit = function(e) {
+                e.preventDefault();
+                closeModal('reportModal');
+                showNotification('success', '🚨 Report submitted successfully! Our team will review it.', 3000);
+                return false;
+            };
+        }
+
+        // ===== NOTIFICATION FUNCTIONS =====
+        function showNotification(type, message, duration = 4000) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️',
+                warning: '⚠️'
+            };
+            
+            notification.innerHTML = `
+                <div class="notification-icon">${icons[type] || icons.info}</div>
+                <div class="notification-content">${message}</div>
+                <button class="notification-close" onclick="this.parentElement.remove()">×</button>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Trigger animation
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            // Auto remove
+            if (duration > 0) {
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.classList.remove('show');
+                        setTimeout(() => notification.remove(), 300);
+                    }
+                }, duration);
+            }
+            
+            return notification;
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function setupEventListeners() {
+            // Auth forms
+            document.getElementById('loginForm').onsubmit = function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                login(email, password);
+                return false;
+            };
+            
+            document.getElementById('registerForm').onsubmit = function(e) {
+                e.preventDefault();
+                const name = document.getElementById('regName').value;
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                register(name, email, password);
+                return false;
+            };
+            
+            // Tab switching
+            document.getElementById('loginTab').onclick = () => switchTab('login');
+            document.getElementById('registerTab').onclick = () => switchTab('register');
+            
+            // Logout
+            document.getElementById('logoutBtn').onclick = logout;
+            
+            // Page navigation
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.onclick = function() {
+                    const page = this.dataset.page;
+                    switchPage(page);
+                };
+            });
+            
+            // Update time
+            setInterval(() => {
+                document.getElementById('lastUpdated').textContent = 
+                    new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }, 60000);
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+            if (diff < 604800000) return `${Math.floor(diff / 86400000)}d ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.innerHTML = ['🌱', '🍃', '🌿', '🍂', '💧', '🌍', '🌳'][Math.floor(Math.random() * 7)];
+                confetti.style.cssText = `
+                    position: fixed;
+                    z-index: 9999;
+                    font-size: 20px;
+                    top: -20px;
+                    left: ${Math.random() * 100}vw;
+                    animation: confetti-fall ${1 + Math.random() * 2}s linear forwards;
+                    animation-delay: ${Math.random() * 0.5}s;
+                `;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 2000);
+            }
+        }
+
+        function filterTrees() {
+            const search = document.getElementById('treeSearch').value.toLowerCase();
+            const health = document.getElementById('healthFilter').value;
+            const species = document.getElementById('speciesFilter').value;
+            
+            const filtered = trees.filter(tree => {
+                const matchesSearch = !search || 
+                    tree.name.toLowerCase().includes(search) || 
+                    tree.species.toLowerCase().includes(search) ||
+                    tree.location.toLowerCase().includes(search);
+                
+                const matchesHealth = !health || tree.health === health;
+                const matchesSpecies = !species || tree.species === species;
+                
+                return matchesSearch && matchesHealth && matchesSpecies;
+            });
+            
+            const container = document.getElementById('allTreesContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <i class="fas fa-tree" style="font-size: 3rem; color: #ccc; margin-bottom: 20px;"></i>
+                        <h3>No Trees Found</h3>
+                        <p>Try adjusting your filters</p>
+                        <button class="btn btn-primary" onclick="resetFilters()" style="margin-top: 20px;">
+                            <i class="fas fa-redo"></i> Reset Filters
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = filtered.map(tree => `
+                    <div class="card tree-card ${tree.health}" onclick="showTreeDetail(${tree.id})">
+                        <div class="tree-header">
+                            <h3 class="tree-name">${tree.name}</h3>
+                            <span class="health-badge health-${tree.health}">
+                                ${tree.health === 'healthy' ? '🌿 Healthy' : 
+                                  tree.health === 'needs-care' ? '⚠️ Needs Care' : '🚨 Critical'}
+                            </span>
+                        </div>
+                        <div class="tree-details">
+                            <div class="tree-detail">
+                                <span>Species</span>
+                                <strong>${tree.species}</strong>
+                            </div>
+                            <div class="tree-detail">
+                                <span>Location</span>
+                                <strong>${tree.location}</strong>
+                            </div>
+                            <div class="tree-detail">
+                                <span>Status</span>
+                                <strong>${tree.adoptedBy ? '✅ Adopted' : '🌱 Available'}</strong>
+                            </div>
+                        </div>
+                        <div class="tree-actions">
+                            ${tree.adoptedBy ? `
+                                <button class="btn btn-outline" disabled>
+                                    ✅ Adopted
+                                </button>
+                            ` : `
+                                <button class="btn btn-primary" onclick="adoptTree(${tree.id}, event)">
+                                    <i class="fas fa-hands"></i> Adopt
+                                </button>
+                            `}
+                            <button class="btn btn-secondary" onclick="logTreeCare(${tree.id}, 'water', event)">
+                                <i class="fas fa-tint"></i> Water
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('treeSearch').value = '';
+            document.getElementById('healthFilter').value = '';
+            document.getElementById('speciesFilter').value = '';
+            loadAllTrees();
+        }
+
+        // ===== DEMO DATA =====
+        function initializeDemoData() {
+            trees = [
+                {
+                    id: 1,
+                    name: "Mighty Mango",
+                    species: "Mango",
+                    health: "healthy",
+                    location: "Central Park, Bangalore",
+                    plantedDate: "2024-01-15",
+                    lastWatered: "2024-03-20",
+                    needsWater: false,
+                    adoptedBy: 1,
+                    lat: 12.9716,
+                    lng: 77.5946
+                },
+                {
+                    id: 2,
+                    name: "Neem Guardian",
+                    species: "Neem",
+                    health: "needs-care",
+                    location: "City Garden, Bangalore",
+                    plantedDate: "2024-02-20",
+                    lastWatered: "2024-03-18",
+                    needsWater: true,
+                    adoptedBy: null,
+                    lat: 12.9352,
+                    lng: 77.6245
+                },
+                {
+                    id: 3,
+                    name: "Banyan Elder",
+                    species: "Banyan",
+                    health: "healthy",
+                    location: "Heritage Park, Bangalore",
+                    plantedDate: "2023-11-05",
+                    lastWatered: "2024-03-21",
+                    needsWater: false,
+                    adoptedBy: 1,
+                    lat: 12.9784,
+                    lng: 77.6408
+                },
+                {
+                    id: 4,
+                    name: "Oak Sentinel",
+                    species: "Oak",
+                    health: "critical",
+                    location: "Memorial Grounds, Bangalore",
+                    plantedDate: "2024-03-10",
+                    lastWatered: "2024-03-15",
+                    needsWater: true,
+                    adoptedBy: null,
+                    lat: 12.9874,
+                    lng: 77.5847
+                },
+                {
+                    id: 5,
+                    name: "Palm Oasis",
+                    species: "Palm",
+                    health: "healthy",
+                    location: "Beach Road, Chennai",
+                    plantedDate: "2024-01-30",
+                    lastWatered: "2024-03-22",
+                    needsWater: false,
+                    adoptedBy: 1,
+                    lat: 13.0827,
+                    lng: 80.2707
+                },
+                {
+                    id: 6,
+                    name: "Maple Whisper",
+                    species: "Maple",
+                    health: "needs-care",
+                    location: "University Campus, Delhi",
+                    plantedDate: "2024-02-15",
+                    lastWatered: "2024-03-17",
+                    needsWater: true,
+                    adoptedBy: null,
+                    lat: 28.7041,
+                    lng: 77.1025
+                },
+                {
+                    id: 7,
+                    name: "Pine Guardian",
+                    species: "Pine",
+                    health: "healthy",
+                    location: "Hill Station, Shimla",
+                    plantedDate: "2023-12-20",
+                    lastWatered: "2024-03-19",
+                    needsWater: false,
+                    adoptedBy: null,
+                    lat: 31.1048,
+                    lng: 77.1734
+                },
+                {
+                    id: 8,
+                    name: "Cherry Blossom",
+                    species: "Cherry",
+                    health: "healthy",
+                    location: "Botanical Garden, Kolkata",
+                    plantedDate: "2024-03-01",
+                    lastWatered: "2024-03-23",
+                    needsWater: false,
+                    adoptedBy: null,
+                    lat: 22.5726,
+                    lng: 88.3639
+                }
+            ];
+            
+            activities = [
+                {
+                    id: 1,
+                    userId: 1,
+                    type: "adopt",
+                    description: "Adopted Mighty Mango",
+                    points: 50,
+                    timestamp: "2024-03-15T10:30:00"
+                },
+                {
+                    id: 2,
+                    userId: 1,
+                    type: "water",
+                    description: "Watered Banyan Elder",
+                    points: 10,
+                    timestamp: "2024-03-18T14:20:00"
+                },
+                {
+                    id: 3,
+                    userId: 1,
+                    type: "health-check",
+                    description: "Health check for Palm Oasis",
+                    points: 20,
+                    timestamp: "2024-03-20T09:15:00"
+                },
+                {
+                    id: 4,
+                    userId: 1,
+                    type: "adopt",
+                    description: "Adopted Banyan Elder",
+                    points: 50,
+                    timestamp: "2024-03-10T11:45:00"
+                },
+                {
+                    id: 5,
+                    userId: 1,
+                    type: "water",
+                    description: "Watered Mighty Mango",
+                    points: 10,
+                    timestamp: "2024-03-22T16:30:00"
+                }
+            ];
+        }
+
+        // ===== GLOBAL FUNCTIONS =====
+        window.login = login;
+        window.register = register;
+        window.logout = logout;
+        window.demoLogin = demoLogin;
+        window.switchTab = switchTab;
+        window.switchPage = switchPage;
+        window.adoptTree = adoptTree;
+        window.logTreeCare = logTreeCare;
+        window.logQuickAction = logQuickAction;
+        window.showTreeDetail = showTreeDetail;
+        window.openPlantTreeModal = openPlantTreeModal;
+        window.openQRScanner = openQRScanner;
+        window.openReportModal = openReportModal;
+        window.closeModal = closeModal;
+        window.locateUser = locateUser;
+        window.zoomIn = zoomIn;
+        window.zoomOut = zoomOut;
+        window.filterTrees = filterTrees;
+        window.resetFilters = resetFilters;
+        window.showNotification = showNotification;
+        window.createConfetti = createConfetti;
+        window.getCurrentLocation = function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    showNotification('success', '📍 Location captured!', 2000);
+                });
+            }
+        };
+        window.previewImage = function(event) {
+            const preview = document.getElementById('preview');
+            const previewDiv = document.getElementById('imagePreview');
+            const file = event.target.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    previewDiv.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+        window.editProfile = function() {
+            showNotification('info', 'Profile editing coming soon!', 3000);
+        };
+        window.changePassword = function() {
+            showNotification('info', 'Password change coming soon!', 3000);
+        };
+        window.exportData = function() {
+            showNotification('success', 'Data exported successfully!', 3000);
+        };
+        window.deleteAccount = function() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                logout();
+                showNotification('info', 'Account deleted successfully', 3000);
+            }
+        };
+        window.showTreeHistory = function(treeId) {
+            showNotification('info', 'Tree history coming soon!', 3000);
+        };
+        window.switchLeaderboard = function(period) {
+            showNotification('info', `Showing ${period} leaderboard`, 2000);
+            loadLeaderboard();
+        };
+        window.showAllBadges = function() {
+            showNotification('info', 'All badges view coming soon!', 3000);
+        };
+        window.showTermsModal = function() {
+            showNotification('info', 'Terms and conditions coming soon!', 3000);
+        };
+        window.showPrivacyModal = function() {
+            showNotification('info', 'Privacy policy coming soon!', 3000);
+        };
+    </script>
+</body>
+</html>
